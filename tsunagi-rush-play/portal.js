@@ -1,4 +1,4 @@
-// CrazyGames SDK (v3) と、効果音を包む。SDK が無い・失敗しても、ここから例外を出さない。
+// CrazyGames SDK (v3) と、効果音を包む。SDK が無い・失敗しても、load のほかは例外を出さない。
 // 使うのは lib/services/portal_web.dart だけ。
 (() => {
   let sdk = null;
@@ -86,12 +86,13 @@
       });
     },
 
+    // 分からないときは true（押しても広告が出ないボタンを見せない）
     async hasAdblock() {
-      if (!sdk) return false;
+      if (!sdk) return true;
       try {
         return !!(await sdk.ad.hasAdblock());
       } catch (e) {
-        return false;
+        return true;
       }
     },
 
@@ -134,11 +135,14 @@
     },
 
     load() {
-      return sdk ? quiet(() => sdk.data.getItem('save'), null) : null;
+      return sdk.data.getItem('save') ?? null;
     },
 
     save(data) {
-      if (sdk) quiet(() => sdk.data.setItem('save', data));
+      return quiet(() => {
+        sdk.data.setItem('save', data);
+        return true;
+      }, false);
     },
   };
 })();
