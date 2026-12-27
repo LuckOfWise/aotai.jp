@@ -38,5 +38,5 @@ _flutter.buildConfig = {"engineRevision":"c416acfeb8126e097f758c664aaa3da929e27d
 
 // 描画の部品も字も同じフォルダーから読む（外のサーバーに頼らない）
 _flutter.loader.load({
-  config: { canvasKitVariant: 'full', canvasKitBaseUrl: 'canvaskit/', fontFallbackBaseUrl: 'fonts/' },
+  config: { canvasKitBaseUrl: 'canvaskit/', fontFallbackBaseUrl: 'fonts/' },
 });
