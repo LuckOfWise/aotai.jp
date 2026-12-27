@@ -64684,7 +64684,7 @@ q.at+=a
 if(q.ay>=0){q.a1Y(a)
 return}if(q.Q&&!q.cy){s=q.z
 r=q.w
-s-=a*(r<=5?1+0.2*(r-1):Math.min(2,1.8+0.05*(r-5)))
+s-=a*(r<=5?1+0.2*(r-1):Math.min(2,1.8+0.05*(r-5))+0.05*Math.max(0,r-15))
 q.z=s
 if(s<=0){q.z=0
 q.as=!0
