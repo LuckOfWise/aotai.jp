@@ -13,11 +13,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #card{width:min(100%,360px);background:#f6f5f2;color:#22252a;border-radius:20px;padding:24px 20px 20px;text-align:center;animation:pop .28s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(.86);opacity:0}}
 #card h1{font-size:25px;line-height:1.4;text-wrap:balance}#card .big{font-size:46px;font-weight:800;margin:10px 0 4px}#card p{font-size:14px;line-height:1.7;opacity:.8}
 #card button{width:100%;height:58px;border:0;border-radius:14px;margin-top:12px;font:800 17px inherit;font-family:inherit;background:#e0432f;color:#fff}#card button.b{background:#e2d6bd;color:#3a2f22;margin-top:9px;height:52px;font-size:15px}
-#card canvas{position:static;width:auto;max-width:100%;height:auto;max-height:46vh;margin:0 auto 8px;display:block;border-radius:10px}#card h1:empty{display:none}#card{max-height:96vh}#card p{line-height:1.55}.pk{display:flex;gap:8px;margin-top:14px}#card .pk button{flex:1;min-width:0;height:auto;margin:0;padding:10px 4px 12px;background:#dfe1e3;color:#3a2f22;font-size:14px;box-shadow:0 3px 0 #a9abaf}#card .pk canvas{width:74px;border-radius:0;margin:0 auto 4px;display:block}#card .pk small{display:block;font-size:11px;font-weight:600;opacity:.75;line-height:1.5;margin-top:4px}
+#card canvas{position:static;width:auto;max-width:100%;height:auto;max-height:46vh;margin:0 auto 8px;display:block;border-radius:10px}#card h1:empty{display:none}#card{max-height:100%;overflow-y:auto;touch-action:pan-y}#card p{line-height:1.55}.pk{display:flex;gap:8px;margin-top:14px}#card .pk button{flex:1;min-width:0;height:auto;margin:0;padding:10px 4px 12px;background:#dfe1e3;color:#3a2f22;font-size:14px;box-shadow:0 3px 0 #a9abaf}#card .pk canvas{width:74px;border-radius:0;margin:0 auto 4px;display:block}#card .pk small{display:block;font-size:11px;font-weight:600;opacity:.75;line-height:1.5;margin-top:4px}
 </style></head><body><canvas id="c"></canvas>
 <div id="hud"><div><div id="yen">0円</div><div id="sub"></div></div><div><div id="time"></div><button id="quit">あきらめる</button></div></div>
 <div id="tray"></div><div id="panel"><div id="card"></div></div>
-<script>// 自販機の下 — 規則だけ（絵と音は index.html）
+<script>// 自販機の下 — 規則だけ（絵と音は src.html）
 // 上から見た図。y=0 が奥の壁、y=D が手前の口。手は口の外にあり、つないだ物が上（奥）へ伸びる。
 const W = 360, TIME = 75, BONUS = 20, M = 165;   // M: 1m ぶんの長さ
 const SWAY = .002, DAMP = 1.7, LOAD = .00005, GRACE = 4, NEAR = 95;
@@ -140,7 +140,7 @@ function step(s, dt) {
     }
     if (s.held) {
       const b = s.held, c = s.chain[s.chain.length - 1], p = ITEMS.gum.pts[0];
-      if (!c || c.k !== 'gum') s.held = null; else { xf(s); const [x, y] = wp(c, p), S = Math.sin(c.A), C = Math.cos(c.A); b.x = x + b.hd[0] * (b.r + 4); b.y = y + b.hd[1] * (b.r + 4); b.gx = b.x; b.gy = b.y }
+      if (!c || c.k !== 'gum') s.held = null; else { xf(s); const [x, y] = wp(c, p); b.x = x + b.hd[0] * (b.r + 4); b.y = y + b.hd[1] * (b.r + 4); b.gx = b.x; b.gy = b.y }
     }
     for (let i = 0; i < s.bodies.length; i++) {
       const b = s.bodies[i];
@@ -156,7 +156,7 @@ function step(s, dt) {
     if (b.hit && Math.hypot(b.vx, b.vy) > 70) { b.snd = 1 } b.hit = 0;
   }
   let won = 0; s.bodies = s.bodies.filter(b => {
-    if (b.y - b.r * .3 > D) { if (b === s.held) s.held = null; if (b.yen) { s.yen += b.yen; s.t += { 500: BONUS, 100: 5 }[b.yen] || 1; if (b.yen === 500) { won = 1; s.clutch = s.grace != null; s.grace = null } } s.ev.push([b.yen ? 'get' : 'trash', b]); return false }
+    if (b.y - b.r * .3 > D) { if (b === s.held) s.held = null; if (b.yen) { const g = s.grace; s.grace = null; s.yen += b.yen; s.t += { 500: BONUS, 100: 5 }[b.yen] || 1; if (b.yen === 500) { won = 1; s.clutch = g != null } } s.ev.push([b.yen ? 'get' : 'trash', b]); return false }
     return true;
   });
   for (let n = 0; n < s.chain.length; n++) {      // 曲がりすぎると継ぎ目が外れ、奥に残る
@@ -183,7 +183,7 @@ if (typeof module !== 'undefined') module.exports = { W, M, ITEMS, TIPS, LONG, n
 </script>
 <script>
 const $ = q => document.querySelector(q), cv = $('#c'), g = cv.getContext('2d'), ro = Math.round;
-let w, h, S, OX, OY, s, seed = 1, fx = [], shake = 0, drag = null, manual = false, last = 0, feet2 = null, seen = 0, nextWalk = 10, mute = false;
+let w, h, S, OX, OY, s, seed = 1, fx = [], shake = 0, drag = null, manual = false, last = 0, feet2 = null, nextWalk = 10, mute = false;
 function layout() { const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); if (s) { OY = 74; S = Math.min(w / W, (h - OY - ($('#tray').offsetHeight || 120) - 2) / (s.D + 74), 1.5); OX = (w - W * S) / 2 } }
 addEventListener('resize', layout);
 // ---- 音 ----
@@ -191,8 +191,8 @@ let ac; const audio = () => { try { ac = ac || new (window.AudioContext || webki
 function tone(f, t, v = .12, type = 'sine', at = 0, to) { if (!ac || mute) return; const o = ac.createOscillator(), a = ac.createGain(), n = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + t); a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.0008, n + t); o.connect(a).connect(ac.destination); o.start(n); o.stop(n + t) }
 const SND = { join: () => { tone(210, .09, .16, 'square'); tone(340, .08, .09, 'square', .05) }, off: () => tone(200, .09, .1, 'square'), get: v => { const b = v === 500 ? 1180 : 1500; tone(b, .5, .15); tone(b * 1.5, .6, .1, 'sine', .07); if (v === 500) [0, .13, .26].forEach((t, i) => tone([1180, 1480, 1980][i], .5, .13, 'triangle', t)) }, snap: () => { tone(150, .22, .3, 'sawtooth', 0, 50); tone(900, .05, .16, 'square') }, stick: () => tone(300, .13, .18, 'sine', 0, 640), peel: () => tone(500, .12, .14, 'sine', 0, 190), sink: () => { tone(1700, .3, .1); tone(1400, .4, .07, 'sine', .25); tone(420, .3, .08, 'sine', .55, 150) }, trash: () => tone(130, .1, .14, 'triangle'), clink: () => tone(2100 + Math.random() * 500, .06, .035), over: () => { } };
 // ---- 絵 ----
+CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, a, b, r) { r = Math.min(r, a / 2, b / 2); this.moveTo(x + r, y); this.arcTo(x + a, y, x + a, y + b, r); this.arcTo(x + a, y + b, x, y + b, r); this.arcTo(x, y + b, x, y, r); this.arcTo(x, y, x + a, y, r); this.closePath() };   // iOS 15 以前にはない
 const rr = (c, x, y, a, b, r, f) => { c.beginPath(); c.roundRect(x, y, a, b, r); if (f) { c.fillStyle = f; c.fill() } };
-const ln = (c, p, col, wd) => { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.strokeStyle = col; c.lineWidth = wd; c.lineCap = c.lineJoin = 'round'; c.stroke() };
 const IMG = {}, SHD = {}, RED = {};    // 絵、影、赤くした絵
 const tintOf = (im, col) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c };
 const loadArt = () => Promise.all(Object.entries(ART).map(([k, a]) => new Promise((ok, ng) => { const im = new Image(); im.onload = () => { IMG[k] = im; if (!['under', 'floor', 'front'].includes(k)) SHD[k] = tintOf(im, '#000'); if (k === 'tape') RED[k] = tintOf(im, '#e2331fb0'); ok() }; im.onerror = ng; im.src = a.src })));
@@ -263,7 +263,7 @@ function icon(cv, k) {
   c.save(); c.globalAlpha = .3; c.translate(3 / z, 4 / z); DRAW[k](c, 0, 0, SHD[k]); c.restore(); DRAW[k](c, 0, 0);
 }
 function trayUI() {
-  const t = $('#tray'); if (t.dataset.k !== seed + '/' + s.tray.length + '/' + s.level) { t.dataset.k = seed + '/' + s.tray.length + '/' + s.level; t.innerHTML = ''; s.tray.forEach((q, i) => { const b = document.createElement('button'); b.className = 'it'; b.innerHTML = `<b></b><canvas width="120" height="120"></canvas>${ITEMS[q.k].name}`; icon(b.querySelector('canvas'), q.k); b.onclick = () => { audio(); if (s.over || s.offer) return; const ok = q.state === 'on' ? detach(s, i) : attach(s, i); if (!ok && q.state !== 'lost') pop(!isOut(s) || s.held ? '一度ぜんぶ引き抜く' : s.chain.some(c => c.k === 'gum') ? 'ガムの先にはつなげない' : 'もうつなげない', W / 2, s.D * .7, '#fff', 20); events() }; t.append(b) }); t.fresh = 1 }
+  const t = $('#tray'); if (t.tray !== s.tray) { t.tray = s.tray; t.innerHTML = ''; s.tray.forEach((q, i) => { const b = document.createElement('button'); b.className = 'it'; b.innerHTML = `<b></b><canvas width="120" height="120"></canvas>${ITEMS[q.k].name}`; icon(b.querySelector('canvas'), q.k); b.onclick = () => { audio(); if (s.over || s.offer) return; const ok = q.state === 'on' ? detach(s, i) : attach(s, i); if (!ok && q.state !== 'lost') pop(!isOut(s) || s.held ? '一度ぜんぶ引き抜く' : s.chain.some(c => c.k === 'gum') ? 'ガムの先にはつなげない' : 'もうつなげない', W / 2, s.D * .7, '#fff', 20); events() }; t.append(b) }); t.fresh = 1 }
   [...t.children].forEach((b, i) => { const q = s.tray[i], n = s.chain.findIndex(c => c.i === i); b.className = 'it ' + (s.tray.length > 5 ? 'sm ' : '') + (q.state === 'free' ? '' : q.state); b.firstChild.textContent = q.state === 'lost' ? '×' : n >= 0 ? n + 1 : q.k === 'gum' ? '残' + (2 - q.uses) : '' }); t.classList.toggle('lock', !isOut(s)); if (t.fresh) { t.fresh = 0; layout() }
 }
 let said = [];
@@ -289,7 +289,7 @@ function offer() {                     // 500円を取るたびに、物を拾�
   if (!s.offer) return; $('#card').innerHTML = `<h1>500円、取れた！</h1><p></p><div class="pk"></div>`; $('#card p').textContent = `次は${((s.level * 72 + 225 - 73) / M).toFixed(1)}mくらい先。${s.picks > 1 ? '2つ拾える' : '1つ拾える'}`;
   s.offer.forEach((k, i) => { const b = document.createElement('button'), it = ITEMS[k]; b.innerHTML = `<canvas width="120" height="120"></canvas>${it.name}<small>${(it.len / M).toFixed(1)}m ${wt(it.m)}<br>${HINT[k]}</small>`; icon(b.querySelector('canvas'), k); b.onclick = () => { audio(); SND.join(); choose(s, i); if (s.offer) offer(); else { fx = []; $('#panel').className = ''; trayUI() } }; $('.pk').append(b) }); $('#panel').className = 'show';
 }
-const says = r => r.k.length > 1 ? `${r.k.length}本つないで、${r.m.toFixed(1)}m先の500円を取った。` : `${ITEMS[r.k[0]].name}1本で、${r.m.toFixed(1)}m先の500円を取った。`;
+const says = r => !r.k.length ? `${r.m.toFixed(1)}m先の500円を取った。` : r.k.length > 1 ? `${r.k.length}本つないで、${r.m.toFixed(1)}m先の500円を取った。` : `${ITEMS[r.k[0]].name}1本で、${r.m.toFixed(1)}m先の500円を取った。`;
 function photo(cv, r) {                // 取ったときの棒を、駅のホームに置いた1枚。投稿する画像も兼ねる
   const c = cv.getContext('2d'), Z = cv.width, T = r.k.reduce((a, k) => a + ITEMS[k].len, 0), z = Math.min(3.6, 1130 / (T + 70)); c.drawImage(IMG.floor, 0, 0, Z, Z * 1.5); c.save(); c.translate(150, Z - 215); c.rotate(.86); c.scale(z, z);
   let y = 0; const at = []; for (const k of r.k) { at.push([k, y]); y -= ITEMS[k].len }
@@ -299,8 +299,8 @@ function photo(cv, r) {                // 取ったときの棒を、駅のホ�
   c.fillStyle = '#c8241b'; c.fillRect(0, 0, Z, 112); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 50px "Hiragino Maru Gothic ProN","Hiragino Sans",system-ui'; c.fillText(says(r), Z / 2, 58, Z - 50); c.textAlign = 'right'; c.font = '800 40px "Hiragino Maru Gothic ProN","Hiragino Sans",system-ui'; c.lineWidth = 9; c.lineJoin = 'round'; c.strokeStyle = '#1b1410'; c.strokeText('自販機の下', Z - 34, Z - 44); c.fillText('自販機の下', Z - 34, Z - 44);
 }
 async function share(r, cv) {          // スマホは画像つきで共有、できない所はXの投稿画面を開く
-  const url = /^https?:/.test(location.href) ? location.origin + location.pathname : '', text = `${says(r)}\n（${r.k.map(k => ITEMS[k].name).join('＋')}）\n#自販機の下`;
-  try { const f = new File([await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9))], 'jihanki.jpg', { type: 'image/jpeg' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f], text: text + (url ? '\n' + url : '') }) } catch (e) { if (e.name === 'AbortError') return }
+  const url = /^https?:/.test(location.href) ? location.origin + location.pathname : '', text = `${says(r)}\n${r.k.length ? `（${r.k.map(k => ITEMS[k].name).join('＋')}）\n` : ''}#自販機の下`;
+  if (matchMedia('(pointer:coarse)').matches) try { const f = new File([await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9))], 'jihanki.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f], text: text + (url ? '\n' + url : '') }) } catch (e) { if (e.name === 'AbortError') return }
   open('https://x.com/intent/post?text=' + encodeURIComponent(text) + (url ? '&url=' + encodeURIComponent(url) : ''), '_blank', 'noopener');
 }
 function result() {
@@ -316,6 +316,6 @@ cv.addEventListener('pointerdown', e => { audio(); if (s.over || s.offer || drag
 addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || s.offer) return; const k = 1.25 / S, ky = k * (1 + total(s) / 700); s.tx = clamp(s.tx + (e.clientX - drag.x) * k, 14, W - 14); s.ty = clamp(s.ty + (e.clientY - drag.y) * ky, s.D - 14, restY(s) + 50); drag.x = e.clientX; drag.y = e.clientY });
 const up = e => { if (drag && e.pointerId === drag.id) drag = null }; addEventListener('pointerup', up); addEventListener('pointercancel', up); $('#quit').onclick = () => { if (!s.over && !s.offer) { finish(s); events() } };
 function loop(t) { const dt = Math.min(.04, (t - last) / 1000 || 0); last = t; if (!manual && !document.hidden) { if (dt > 0) advance(dt); draw() } requestAnimationFrame(loop) }
-loadArt().then(() => { start(); requestAnimationFrame(loop) });
+loadArt().then(() => { start(); requestAnimationFrame(loop) }, () => { $('#card').innerHTML = '<h1>絵を読み込めませんでした</h1><button>もう一度読み込む</button>'; $('#card button').onclick = () => location.reload(); $('#panel').className = 'show' });
 window.__t = { get s() { return s }, start, manual(v) { manual = v }, run(sec, tx, ty) { for (let t = 0; t < sec; t += 1 / 60) { if (tx != null) { s.tx = tx; s.ty = ty } advance(1 / 60) } draw() }, draw };
 </script></body></html>
