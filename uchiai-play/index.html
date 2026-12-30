@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>撃ち合いバトル（試作版）</title>
+<title>撃ち合いバトル（ブラウザ版）</title>
 <meta name="robots" content="noindex"><meta name="description" content="引いて、崩して、撃ち返す。鉄の車のターン制バトル。全5面。"><meta name="theme-color" content="#2f3640">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -62,6 +62,7 @@ canvas.ic{image-rendering:pixelated;width:48px;height:48px;flex:none}
 .card em{font-style:normal;font-size:12px;background:#86b358;color:#fff;padding:1px 6px;margin-left:4px}.card em.up{background:#d9913f}.card em.body{background:#8f7fb8}
 canvas.ic{width:56px;height:56px}#slots{display:flex;gap:6px}#slots canvas{width:38px;height:38px;background:#4a5463}
 .gear canvas.ic{width:40px;height:40px}.gear{grid-template-columns:48px 1fr 92px!important;gap:6px}.cash canvas.ic{width:26px;height:26px}#title{justify-content:flex-start;padding-top:34px;gap:9px}#slots canvas.ic{width:38px;height:38px}
+.pane .store{color:#fff3a0;font-size:14px;padding:10px;order:9;touch-action:manipulation}.pane .store.big{order:0;width:min(270px,84%);padding:11px 8px 13px;font-size:18px;color:#fff;text-decoration:none;background:#d3524f;box-shadow:0 -3px 0 #fff3dc,0 3px 0 #fff3dc,-3px 0 0 #fff3dc,3px 0 0 #fff3dc,inset 0 -4px 0 #983737}.store small{display:block;font-size:11px;opacity:.9;margin-top:2px}
 .pane{touch-action:pan-y}.pane button{touch-action:manipulation}.pane .sub{background:#4a5463;color:#fff3dc;height:48px;font-size:16px;box-shadow:0 -3px 0 #14181d,0 3px 0 #14181d,-3px 0 0 #14181d,3px 0 0 #14181d,inset 0 -4px 0 #343c47}
 #menu{position:absolute;right:10px;top:calc(92px + env(safe-area-inset-top));width:36px;height:30px;font-size:15px;z-index:4;padding:0}#snd{padding:0}
 #title{justify-content:safe center;padding-top:18px}#pickup,#res{justify-content:safe center}#face{width:112px;height:auto;image-rendering:pixelated}
@@ -80,10 +81,10 @@ canvas.ic{width:56px;height:56px}#slots{display:flex;gap:6px}#slots canvas{width
  </div>
  <div id="ui"><div id="chips"></div>
   <div id="row"><button class="mv" id="ml">◀</button><button class="mv" id="mr">▶</button><div id="mid"><span id="ag"></span><div id="fuel"><i></i></div>動ける距離</div><button id="go">見わたす</button></div></div>
-  <div class="pane on" id="title"><img id="face" src="icon.png" alt=""><h1 class="o">撃ち合いバトル<br><span style="font-size:15px">引いて、崩して、撃ち返す　試作版</span></h1><p id="best"></p>
+  <div class="pane on" id="title"><img id="face" src="icon.png" alt=""><h1 class="o">撃ち合いバトル<br><span style="font-size:15px">引いて、崩して、撃ち返す　ブラウザ版</span></h1><p id="best"></p>
    <button class="main" id="cont" style="display:none"></button><button class="main" id="play">出発</button><div class="cash" id="cash"></div><div id="gears" style="display:contents"></div></div>
   <div class="pane" id="pickup"><h1 class="o" id="pt"></h1><p id="pp"></p><div id="slots"></div><div id="cards" style="display:contents"></div></div>
-  <div class="pane" id="res"><img class="pic" src="icon.png" alt=""><h1 class="o" id="rt"></h1><p id="rp"></p><div class="cash" id="rc"></div><button class="main" id="home">装備へ</button></div>
+  <div class="pane" id="res"><img class="pic" src="icon.png" alt=""><h1 class="o" id="rt"></h1><p id="rp"></p><div class="cash" id="rc"></div><a class="store" id="store" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=net.lilygames.uchiaibattle&amp;referrer=utm_source%3Daotai%26utm_medium%3Dweb%26utm_campaign%3Duchiai_play"></a><button class="main" id="home">装備へ</button></div>
   <div class="pane" id="pause"><h1 class="o">ひとやすみ</h1><p>やめても、この面の最初から続けられる</p><button class="main" id="back">つづける</button><button class="sub" id="quit">出発の画面へ</button></div>
   <div class="pane on" id="load"><h1 class="o">撃ち合いバトル</h1><div id="lb"><i></i></div><p id="lt">読みこみ中</p><button class="main" id="retry" style="display:none">もう一度読みこむ</button></div>
 </div>
@@ -368,7 +369,7 @@ function start(){au();run.pick=false;stash();paused=false;G=new Game(run);pal=TO
 const cash=(id,t)=>{const c=$(id);c.innerHTML='';c.append(ic('s_coin'),t);};
 function result(){playing=false;const w=G.state==='win';run.rounds=(run.rounds||0)+G.round;
  if(!w||run.n>=LAST){const n=run.n;if(w)G.settle();const rec=w&&(!save.fast||run.rounds<save.fast),first=w&&save.best<=LAST;save.best=Math.max(save.best,w?LAST+1:n);if(rec)save.fast=run.rounds;save.coin+=run.coin;save.run=null;keep();
-  $('rt').textContent=w?'全部クリア！':'やられた';$('rp').innerHTML=w?`機関車大将をたおした！<br>${run.rounds}ラウンドで、${LAST}面を勝ちぬいた${rec&&!first?'<br>いちばん速い記録！':save.fast<run.rounds?`<br>いちばん速い記録は ${save.fast}ラウンド`:''}<br>試作版はここまで。<br>遊んでくれてありがとう`:`${n}面まで進んだ<br>お金は残る。装備を強くして、また出発しよう`;cash('rc','+'+run.coin);shut();$('res').classList.add('on');sfx('coin');return;}
+  $('rt').textContent=w?'全部クリア！':'やられた';$('rp').innerHTML=w?`機関車大将をたおした！<br>${run.rounds}ラウンドで、${LAST}面を勝ちぬいた${rec&&!first?'<br>いちばん速い記録！':save.fast<run.rounds?`<br>いちばん速い記録は ${save.fast}ラウンド`:''}<br>ブラウザ版はここまで。<br>アプリ版は、6つの章で全30面`:`${n}面まで進んだ<br>お金は残る。装備を強くして、また出発しよう`;$('store').className=w?'store big':'store';$('store').innerHTML=w?'アプリ版を遊ぶ<small>Android・無料。記録は引き継がれません</small>':'Androidのアプリ版は全30面（無料）';$('home').className=w?'sub':'main';cash('rc','+'+run.coin);shut();$('res').classList.add('on');sfx('coin');return;}
  const c=G.settle();run.pick=true;run.seed=Math.random()*2**31|0;stash();cards('勝ち！',`体力 ${run.hp}/${run.max}　お金 +${c}<br>どれにする？`);}
 let cardAt=0;const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 // カードを3枚出す。弾は4つまで持てる
