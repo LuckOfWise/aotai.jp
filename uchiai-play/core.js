@@ -81,43 +81,41 @@ function makeStage(n, rnd) {
   const st = layout(n, rnd), g0 = st.ground;
   st.w = (st.w || 270) + PAD; st.player += PAD; st.ground = x => g0(x - PAD);
   for (const f of st.foes) f.x += PAD; for (const b of st.blocks) b[1] += PAD; for (const i of st.isles || []) i.x += PAD;
-  // もぐらは土にいるので、その場所の積み木はどける
+  // 掘削機（mogu）は土にいるので、その場所の積み木はどける
   st.blocks = st.blocks.filter(b => !st.foes.some(f => f.type === 'mogu' && Math.abs(b[1] - f.x) < 26));
   if (n === 3) st.hint = '鉄の屋根は爆風を防ぐ。ころがる弾か、重い玉で'; if (n === 4) st.hint = '掘削機に爆風は届きにくい。ドリルか、重い玉で';
   return st;
 }
 function layout(n, rnd) {
-  const pick = a => a[Math.floor(rnd() * a.length)], j = (a, b) => a + rnd() * (b - a), boss = n % 5 === 0, pal = [0, 0, 1, 1, 2][n - 1] ?? 2;
+  const pick = a => a[Math.floor(rnd() * a.length)], j = (a, b) => a + rnd() * (b - a), boss = n === LAST, pal = [0, 0, 1, 1, 2][n - 1];
   const hp = 1 + .2 * (n - 1), pw = .65 + .085 * (n - 1);
-  const foe = (type, x, k = 1) => { const el = n >= 6 && type !== 'boss' && rnd() < .2 + .06 * (n - 6); return { type, x: Math.round(x), elite: el, hp: Math.round((type === 'boss' ? (n > 5 ? 110 : 105) : 48) * hp * k * (el ? 1.4 : 1)), lock0: el ? 1 : 0 }; };
+  const foe = (type, x, k = 1) => ({ type, x: Math.round(x), hp: Math.round((type === 'boss' ? 105 : 48) * hp * k) });
   const wave = Math.round(j(9, 15)), base = { pal, pw, boss, player: 46 };
   if (n === 1) return { ...base, name: 'はじめの丘', ground: x => smooth(296, 218, (x - 92) / 92) - bump(x, 118, 15, 26) + 2 * Math.sin(x / 13), foes: [foe('maru', 223)], blocks: [...put('gate', 223), ...put('step', 186)], hint: '画面を引っぱって、はなす。積み木を崩すと敵が落ちる' };
-  if (boss) { const a = j(272, 300); return { ...base, w: 600, v: 345, player: 50, name: '機関車大将', ground: x => smooth(298, 256, (x - 110) / 120) - smooth(0, 40, (x - 400) / 80) - bump(x, 104, 16, 12) + 1.5 * Math.sin(x / 11), foes: [foe(n > 5 ? 'kasa' : 'maru', a, .8), foe('boss', 536)], blocks: [...put('gate', a), ...put(n > 5 ? 'high' : 'gate', 479), ['cube', 479, n > 5 ? 64 : 32]], hint: '口が開いたら攻める。大玉はサイドミラーではね返せる' }; }
-  const kind = n === 2 ? 'isle' : pick(['isle', 'vale', 'tower', 'vale']), bag = n === 3 ? ['kasa', 'maru'] : n === 4 ? ['mogu', 'koro'] : ['maru', 'koro', ...(n > 3 ? ['kasa', 'mogu', 'kasa', 'mogu'] : [])], T = () => bag.splice(Math.floor(rnd() * bag.length), 1)[0] || 'maru';
-  const three = n >= 7 && rnd() < .5;
+  if (boss) { const a = j(272, 300); return { ...base, w: 600, v: 345, player: 50, name: '機関車大将', ground: x => smooth(298, 256, (x - 110) / 120) - smooth(0, 40, (x - 400) / 80) - bump(x, 104, 16, 12) + 1.5 * Math.sin(x / 11), foes: [foe('maru', a, .8), foe('boss', 536)], blocks: [...put('gate', a), ...put('gate', 479), ['cube', 479, 32]], hint: '口が開いたら攻める。大玉はサイドミラーではね返せる' }; }
+  const kind = n === 2 ? 'isle' : pick(['isle', 'vale', 'tower', 'vale']), bag = n === 3 ? ['kasa', 'maru'] : n === 4 ? ['mogu', 'koro'] : ['maru', 'koro'], T = () => bag.splice(Math.floor(rnd() * bag.length), 1)[0] || 'maru';
   if (kind === 'isle') { const a = j(188, 206), b = j(286, 300); return { ...base, w: 500, v: 320, name: 'とび島', isles: [{ x: a, y: j(206, 226), w: 34, h: 27 }, { x: b, y: j(240, 256), w: 28, h: 24 }],
     ground: x => x < 112 ? smooth(300, 262, (x - 48) / 58) + 1.5 * Math.sin(x / 9) - bump(x, 2, 14, 16) : x > 352 ? smooth(236, 206, (x - 354) / 50) + 1.5 * Math.sin(x / 8) : 999,
-    foes: [foe(n > 2 ? pick(['maru', 'kasa']) : 'maru', a, .9), foe(T(), 436), ...(three ? [foe('koro', b, .7)] : [])], blocks: [...put(pick(['gate', 'high']), 436), ...put(pick(['wall', 'step']), 392), ...(three ? [] : put('hut', b))], hint: '足場をけずって水に落とせば、体力に関係なく倒せる' }; }
+    foes: [foe(n > 2 ? pick(['maru', 'kasa']) : 'maru', a, .9), foe(T(), 436)], blocks: [...put(pick(['gate', 'high']), 436), ...put(pick(['wall', 'step']), 392), ...put('hut', b)], hint: '足場をけずって水に落とせば、体力に関係なく倒せる' }; }
   if (kind === 'vale') { const w = Math.round(j(440, 520)), h = j(30, 70), c = w * .52, a = w * .55, b = w - 62; return { ...base, w, v: 325, name: '谷の村',
     ground: x => smooth(276, 306, (x - 70) / 60) - smooth(0, h + 40, (x - c) / 110) - bump(x, w * .36, 18, 34) + 2 * Math.sin(x / wave),
-    foes: [foe(T(), a), foe(T(), b), ...(three ? [foe('koro', w * .74, .7)] : [])], blocks: [...put(pick(['gate', 'step']), a).filter(() => true), ...put(pick(['gate', 'high']), b), ...put(pick(['wall', 'hut']), b - 52)], hint: '柱を抜くと、上の敵が落ちる' }; }
+    foes: [foe(T(), a), foe(T(), b)], blocks: [...put(pick(['gate', 'step']), a), ...put(pick(['gate', 'high']), b), ...put(pick(['wall', 'hut']), b - 52)], hint: '柱を抜くと、上の敵が落ちる' }; }
   const w = Math.round(j(400, 460)), b = w - 70; return { ...base, w, v: 320, name: '見はり塔',
     ground: x => smooth(300, 268, (x - 90) / 70) - smooth(0, j2(w), (x - w * .5) / 40) + 1.5 * Math.sin(x / wave),
-    foes: [foe(n > 5 ? pick(['maru', 'kasa']) : 'maru', b), foe(T(), w * .46, .9), ...(three ? [foe('koro', w - 24, .7)] : [])], blocks: [...put('high', b), ...put('wall', b - 44)], hint: '高い塔は、足もとをねらうと崩れやすい' };
+    foes: [foe('maru', b), foe(T(), w * .46, .9)], blocks: [...put('high', b), ...put('wall', b - 44)], hint: '高い塔は、足もとをねらうと崩れやすい' };
 }
 const j2 = w => 24 + w % 30;
 const FOE = {
-  maru: { r: 12, k: 'eball', name: 'かえる' },
+  maru: { r: 12, k: 'eball' },
   koro: { r: 12, k: 'eroll' },
   kasa: { r: 12, k: 'escat' },
   mogu: { r: 12, k: 'eball' },
-  boss: { r: 27, name: '大口のカバ', heavy: true },
+  boss: { r: 27, heavy: true },
 };
 const BOSS = ['escat', 'charge', 'big'];
 
-// ブリキ版の撃ち口（根元の高さ h と長さ n）と、頭の当たり（高さ t、半径 tr）
-const TINS = { player: { h: 34, n: 20, dx: 1 }, maru: { h: 42, n: 24, dx: 3, t: 34, tr: 12 }, koro: { h: 28, n: 30, dx: -14, t: 30, tr: 12 }, kasa: { h: 16, n: 17, dx: 15, t: 28, tr: 14 }, mogu: { h: 14, n: 18, dx: 14, t: 26, tr: 11 }, boss: { h: 26, n: 20, dx: 4, t: 56, tr: 16 } };
-let TIN = TINS;
+// 撃ち口（根元の高さ h と長さ n）と、頭の当たり（高さ t、半径 tr）
+const GUN = { player: { h: 34, n: 20, dx: 1 }, maru: { h: 42, n: 24, dx: 3, t: 34, tr: 12 }, koro: { h: 28, n: 30, dx: -14, t: 30, tr: 12 }, kasa: { h: 16, n: 17, dx: 15, t: 28, tr: 14 }, mogu: { h: 14, n: 18, dx: 14, t: 26, tr: 11 }, boss: { h: 26, n: 20, dx: 4, t: 56, tr: 16 } };
 
 const WOOD = { cube: [14, 14], cube2: [14, 14], plank: [44, 8], pillar: [10, 24] };
 // 積み木。四角い剛体どうしの押し合い（Box2D-Lite と同じ考え方）。y は下向き
@@ -165,7 +163,7 @@ class Game {
     for (const [k, x, up] of this.st.blocks || []) this.wood.push(new Block(k, x, this.lvl(x, WOOD[k][0], this.st.blocks) - up - WOOD[k][1] / 2));
     this.stamp();
     this.p = unit({ type: 'player', x: this.st.player, r: 12, hp: run.hp, ang: 50 * Math.PI / 180 });
-    this.foes = this.st.foes.map((f, i) => unit({ ...f, r: FOE[f.type].r, heavy: FOE[f.type].heavy, ang: Math.PI * .75, lock: f.lock0, burn: 0, ice: 0, brit: false, umb: f.type === 'kasa', ph: i, turn: 0 }));
+    this.foes = this.st.foes.map((f, i) => unit({ ...f, r: FOE[f.type].r, heavy: FOE[f.type].heavy, ang: Math.PI * .75, lock: 0, burn: 0, ice: 0, umb: f.type === 'kasa', ph: i, turn: 0 }));
     this.p.max = run.max; this.units = [this.p, ...this.foes];
     this.cd = {}; this.tank = (FUEL + run.gear.wheel * 5) * (this.lv('run') ? 1.7 : 1);
     this.fuel = this.tank; this.projs = []; this.mirror = null; this.round = 0; this.nextWind = this.rollWind(true);
@@ -183,14 +181,20 @@ class Game {
     if (this.bl('drill') > 2) { o.drill.r = 29; o.drill.R = 40; } if (this.bl('ice') > 1) o.ice.R = 52;
     return o;
   }
-  // 敵の守り。かさは上から、もぐらは爆風に強い
+  // 敵の守り。屋根の車（kasa）は上からの弾に、掘削機（mogu）は爆風に強い
   cover(u, y, k) {
     if (u.type === 'kasa' && u.umb && k !== 'iron') return y < u.y - 20 ? .25 : 1;
     if (u.type === 'mogu') return k === 'drill' ? 1.4 : k === 'iron' || k === 'roll' ? 1 : .25;
     return 1;
   }
   // 選んだ弾が、その敵に向くか（1 向く、-1 向かない）
-  suits(k, u) { if (u.type === 'kasa' && u.umb) return k === 'roll' || k === 'iron' ? 1 : k === 'blast' || k === 'scat' ? -1 : 0; if (u.type === 'mogu') return k === 'drill' || k === 'iron' || k === 'roll' ? 1 : k === 'blast' || k === 'scat' ? -1 : 0; if (u.type === 'boss' && !this.open(u)) return k === 'mirror' || k === 'ice' ? 0 : -1; return 0; }
+  suits(k, u) {
+    if (k === 'mirror' || k === 'mound' || k === 'ice') return 0; // こおりは傷が浅くても必ず止まるので、印をつけない
+    if (u.type === 'boss') return this.open(u) ? 0 : -1;
+    if (u.type === 'mogu') return this.cover(u, u.y, k) < 1 ? -1 : 1;
+    if (u.type === 'kasa' && u.umb) return k === 'roll' || this.cover(u, u.y - 30, k) === 1 ? 1 : -1; // ころころは足もとで爆発する
+    return 0;
+  }
   emit(e, o = {}) { this.ev.push({ e, ...o }); }
   rollWind(first) { const m = first ? 2 : 4; return Math.round((this.rnd() * 2 - 1) * m); }
   solid(x, y) { x |= 0; y |= 0; return x >= 0 && x < W && y >= 0 && y < H && (this.t[y * W + x] > 0 || this.b[y * W + x] > 0); }
@@ -208,7 +212,7 @@ class Game {
     this.b.fill(0);
     this.wood.forEach((o, n) => { const r = Math.hypot(o.w, o.h) / 2; for (let y = Math.max(0, Math.floor(o.y - r)); y <= Math.min(H - 1, o.y + r); y++) for (let x = Math.max(0, Math.floor(o.x - r)); x <= Math.min(W - 1, o.x + r); x++) if (o.has(x + .5, y + .5)) this.b[y * W + x] = n + 1; });
   }
-  // 爆風で押す。ravel のある向きにも少し流す
+  // 爆風で押す。弾の進む向き（vx）にも少し流す
   blast(x, y, r, pow, vx = 0) {
     let any = false;
     for (const o of this.wood) {
@@ -292,8 +296,8 @@ class Game {
 
   // ---- 弾 ----
   // 砲の根元と砲口。描画も弾の出発点も、必ずこれを使う
-  pivot(u, ang = u.ang) { return { x: u.x + Math.sign(Math.cos(ang)) * (TIN[u.type].dx || 0), y: u.y - TIN[u.type].h }; }
-  muzzle(u, ang = u.ang) { const o = this.pivot(u, ang), n = TIN ? TIN[u.type].n : u.r + 7; return { x: o.x + Math.cos(ang) * n, y: o.y - Math.sin(ang) * n }; }
+  pivot(u, ang = u.ang) { return { x: u.x + Math.sign(Math.cos(ang)) * (GUN[u.type].dx || 0), y: u.y - GUN[u.type].h }; }
+  muzzle(u, ang = u.ang) { const o = this.pivot(u, ang), n = GUN[u.type].n; return { x: o.x + Math.cos(ang) * n, y: o.y - Math.sin(ang) * n }; }
   launch(k, u, ang, pow) {
     const v = this.V * pow, o = this.pivot(u, ang), m = this.muzzle(u, ang); let x = m.x, y = m.y;
     for (let i = 0; i <= 12; i++) { const a = o.x + (m.x - o.x) * i / 12, b = o.y + (m.y - o.y) * i / 12; if (this.solid(a, b)) { x = a; y = b; break; } } // 砲口が土に埋まっていたら、その場で当たる
@@ -323,7 +327,7 @@ class Game {
       }
       if (p.y > WATER && !this.solid(p.x, p.y)) return 'splash';
       if (p.x < -70 || p.x > W + 70) return 'gone';
-      for (const u of this.units) if (u.alive && u !== p.skip && !(u === p.src && p.age < .3) && ((u.x - p.x) ** 2 + (this.cy(u) - p.y) ** 2 < (u.r + 2.5) ** 2 || TIN && TIN[u.type].t && (u.x - p.x) ** 2 + (u.y - TIN[u.type].t - p.y) ** 2 < (TIN[u.type].tr + 2.5) ** 2)) { p.hit = u; return p.k === 'mound' ? 'heap' : 'boom'; }
+      for (const u of this.units) if (u.alive && u !== p.skip && !(u === p.src && p.age < .3) && ((u.x - p.x) ** 2 + (this.cy(u) - p.y) ** 2 < (u.r + 2.5) ** 2 || GUN[u.type].t && (u.x - p.x) ** 2 + (u.y - GUN[u.type].t - p.y) ** 2 < (GUN[u.type].tr + 2.5) ** 2)) { p.hit = u; return p.k === 'mound' ? 'heap' : 'boom'; }
       if (this.solid(p.x, p.y)) {
         if (p.k === 'drill' && p.dig < 60 && this.t[(p.y | 0) * W + (p.x | 0)] !== 3) { const v = Math.hypot(p.vx, p.vy) || 1; p.vx *= 130 / v; p.vy *= 130 / v; p.in = true; return null; }
         if (p.rl) {
@@ -502,7 +506,7 @@ class Game {
     const o = this.item; if (!o || Math.abs(u.x - o.x) > u.r + 5 || Math.abs(u.y - o.y) > 24) return;
     this.item = null; this.emit('grab', { u, k: o.k, x: o.x, y: o.y });
     if (u !== this.p) { u.hp = Math.min(u.max, u.hp + Math.round(u.max * .2)); return; }
-    if (o.k === 'fix') this.heal(18); else if (o.k === 'load') { for (const q in this.cd) this.cd[q] = 0; } else { this.boost = true; this.spent = false; this.kinds = this.power(); }
+    if (o.k === 'fix') this.heal(18); else if (o.k === 'load') { for (const q in this.cd) this.cd[q] = 0; } else if (this.state === 'player') { this.boost = true; this.kinds = this.power(); } else this.saved = true; // 撃ったあとに取った分は、次の番の弾に効く
   }
   // ---- 敵の移動。撃ち終わってから動き、そのあとで次の狙いを予告する ----
   safe(u, x) { return x > u.r + 2 && x < W - u.r - 2 && Math.abs(x - this.p.x) > 52 && !this.foes.some(f => f !== u && f.alive && Math.abs(f.x - x) < f.r + u.r + 6); }
@@ -544,7 +548,7 @@ class Game {
     this.burnt = false; if (k !== 'mirror' && k !== 'mound') this.spent = true;
     this.cd[k] = this.rest(k) ? this.rest(k) + 1 : 0; this.stats.fired[k] = (this.stats.fired[k] || 0) + 1;
     if (k === 'mirror') { this.mirror = this.mirrorSeg(); this.emit('mirror', this.mirror); this.wait = .5; }
-    else { this.projs.push(this.launch(k, this.p, this.p.ang, pow)); if (k === 'blast' && this.bl(k) > 1) this.projs.push(this.launch('two', this.p, this.p.ang, pow * .93)); this.emit('fire', { u: this.p, k }); this.wait = .3; this.burnt = false; }
+    else { this.projs.push(this.launch(k, this.p, this.p.ang, pow)); if (k === 'blast' && this.bl(k) > 1) this.projs.push(this.launch('two', this.p, this.p.ang, pow * .93)); this.emit('fire', { u: this.p, k }); this.wait = .3; }
     this.state = 'shot'; return true;
   }
 
@@ -552,7 +556,7 @@ class Game {
   startRound() {
     this.round++; this.wind = this.nextWind; this.nextWind = this.rollWind();
     this.mirror = null; if (this.round > 1) for (const k in this.cd) if (this.cd[k] > 0) this.cd[k]--;
-    this.fuel = this.tank; if (this.boost && this.spent) { this.boost = false; this.kinds = this.power(); } this.spent = false;
+    this.fuel = this.tank; if (this.spent) this.boost = false; if (this.saved) this.boost = true; this.spent = this.saved = false; this.kinds = this.power();
     if (this.round > 1 && !this.item && this.rnd() < .42) this.dropItem();
     const moved = Math.abs(this.p.x - this.seenX) > 20; this.seenX = this.p.x;
     for (const u of this.foes) if (u.alive) { if (moved) u.lock = Math.max(0, u.lock - 1); if (!u.ice) this.plan(u); }
@@ -613,5 +617,5 @@ class Game {
   // 勝ったあと。体力を持ちこし、お金を足す
   settle() { const r = this.run, c = Math.round((8 + r.n * 3 + (this.st.boss ? 25 : 0)) * (1 + .12 * r.gear.charm)); r.coin += c; r.hp = Math.min(r.max, this.p.hp + Math.round(r.max * .12)); r.n++; return c; }
 }
-globalThis.Core = { useTin() {}, WOOD, Game, KIND, BALLS, SLOTS, SKILLS, GEAR, LAST, gearCost, newRun, offer, learn, makeStage, FOE, H, WATER, G, VMAX, FUEL, DT };
+globalThis.Core = { WOOD, Game, KIND, BALLS, SLOTS, SKILLS, GEAR, LAST, gearCost, newRun, offer, learn, makeStage, FOE, H, WATER, G, VMAX, FUEL, DT };
 })();
