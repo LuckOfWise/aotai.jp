@@ -38,10 +38,10 @@
 <h2>1. 収集する情報</h2>
 <p>本アプリは、氏名・メールアドレス・電話番号など、個人を直接特定する情報を集めません。遊ぶのに登録やログインは要りません。次の情報は、取得・利用される場合があります。</p>
 <ul>
-  <li><strong>広告に関する情報</strong>: 本アプリは Google AdMob の広告を表示します。町の画面の下に出るバナー広告と、利用者が選んだときにだけ出る動画広告です。AdMob は広告の配信・測定・不正防止のために、広告識別子（Advertising ID）、おおよその位置情報、デバイス情報等を収集することがあります。</li>
+  <li><strong>広告に関する情報</strong>: 本アプリは Google AdMob の広告を表示します。町の画面の下に出るバナー広告と、利用者が選んだときにだけ出る動画広告です。AdMob は広告の配信・測定・不正防止のために、広告識別子（Android の Advertising ID、iPhone の IDFA）、おおよその位置情報、デバイス情報等を収集することがあります。</li>
   <li><strong>広告の同意（欧州経済領域・英国・スイス）</strong>: これらの地域では、個人データを広告に使うことへの同意を確認する画面を表示します。答えるまで広告は読み込みません。選んだ内容は端末内に保存され、設定の「広告の同意」からいつでも選び直せます。</li>
   <li><strong>遊び方の記録</strong>: 本アプリは Google Analytics for Firebase を利用し、選んだ特典と魔法、着いた階と日数、レベル、倒れた原因、遊んだ時間、共有ボタンを押したこと、見た動画広告の種類などを、アプリごとの識別子・端末の種類・国などとともに Google に送信することがあります。難しすぎる所を見つけて直すために使います。広告の同意が必要な地域では送信しません。</li>
-  <li><strong>ゲームの記録と設定</strong>: 途中の続き、これまでに遊んだ人の記録、町に預けた物、音・振動・言葉などの設定は、利用者の端末内に保存されます。端末のバックアップを有効にしている場合、Android の機能によって利用者の Google アカウントのバックアップにも保存され、機種変更のときに引き継がれます。当方がその中身を見ることはできません。</li>
+  <li><strong>ゲームの記録と設定</strong>: 途中の続き、これまでに遊んだ人の記録、町に預けた物、音・振動・言葉などの設定は、利用者の端末内に保存されます。端末のバックアップを有効にしている場合、Android の機能によって利用者の Google アカウントのバックアップにも保存され、機種変更のときに引き継がれます。iPhone では、iCloud などの端末のバックアップに含まれます。当方がその中身を見ることはできません。</li>
 </ul>
 
 <h2>2. 結果の共有</h2>
@@ -57,7 +57,7 @@
 <ul>
   <li>Google AdMob、Google Analytics for Firebase — <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a></li>
 </ul>
-<p>広告識別子の利用は、端末の設定から止められます（設定 → Google → 広告）。</p>
+<p>広告識別子の利用は、端末の設定から止められます（Android: 設定 → Google → 広告、iPhone: 設定 → プライバシーとセキュリティ → トラッキング）。iPhone では、1人目を遊び終えたあとに許可を確認し、許可しない限り IDFA は使いません。</p>
 
 <h2>5. 子どものプライバシー</h2>
 <p>本アプリは 13 歳以上の方を対象としており、13 歳未満のお子さまを対象としていません。</p>
@@ -83,10 +83,10 @@
 <h2>1. Information we collect</h2>
 <p>The app does not collect information that directly identifies you, such as your name, email address or phone number. You do not need an account or a login to play. The following information may be collected or used.</p>
 <ul>
-  <li><strong>Advertising</strong>: The app shows ads from Google AdMob: a banner at the bottom of the town screen, and video ads that play only when you choose to watch one. To deliver and measure ads and prevent fraud, AdMob may collect your advertising ID, approximate location, device information and similar data.</li>
+  <li><strong>Advertising</strong>: The app shows ads from Google AdMob: a banner at the bottom of the town screen, and video ads that play only when you choose to watch one. To deliver and measure ads and prevent fraud, AdMob may collect your advertising ID (Advertising ID on Android, IDFA on iPhone), approximate location, device information and similar data.</li>
   <li><strong>Ad consent (European Economic Area, UK and Switzerland)</strong>: In these regions the app asks for your consent to the use of personal data for advertising. No ads are loaded until you answer. Your choice is stored on your device, and you can change it at any time under “Ad consent” in the settings.</li>
   <li><strong>Gameplay records</strong>: The app uses Google Analytics for Firebase. It may send Google the perk and spell you chose, the floor and day you reached, your level, what defeated you, how long you played, whether you pressed the share button, and which kind of video ad you watched, together with an identifier for this app installation, your device type and your country. We use this to find and fix parts that are too hard. It is not sent from regions where ad consent is required.</li>
-  <li><strong>Game data and settings</strong>: Your current run, the history of past lives, items stored in town, and settings such as sound, vibration and language are saved on your device. If device backup is turned on, Android also saves them to the backup in your Google Account and restores them on a new device. We cannot see this data.</li>
+  <li><strong>Game data and settings</strong>: Your current run, the history of past lives, items stored in town, and settings such as sound, vibration and language are saved on your device. If device backup is turned on, Android also saves them to the backup in your Google Account and restores them on a new device. On iPhone they are included in your device backup, such as iCloud Backup. We cannot see this data.</li>
 </ul>
 
 <h2>2. Sharing your result</h2>
@@ -102,7 +102,7 @@
 <ul>
   <li>Google AdMob, Google Analytics for Firebase — <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></li>
 </ul>
-<p>You can turn off the use of your advertising ID in your device settings (Settings → Google → Ads).</p>
+<p>You can turn off the use of your advertising ID in your device settings (Android: Settings → Google → Ads; iPhone: Settings → Privacy &amp; Security → Tracking). On iPhone, the app asks for permission after your first run ends, and the IDFA is not used unless you allow it.</p>
 
 <h2>5. Children’s privacy</h2>
 <p>The app is intended for users aged 13 and over. It is not directed at children under 13.</p>
@@ -126,10 +126,10 @@
 <h2>1. 수집하는 정보</h2>
 <p>본 앱은 이름, 이메일 주소, 전화번호 등 개인을 직접 식별하는 정보를 수집하지 않습니다. 회원 가입이나 로그인 없이 플레이할 수 있습니다. 다음 정보는 수집되거나 이용될 수 있습니다.</p>
 <ul>
-  <li><strong>광고 관련 정보</strong>: 본 앱은 Google AdMob 광고를 표시합니다. 마을 화면 아래에 나오는 배너 광고와, 이용자가 선택했을 때만 나오는 동영상 광고입니다. AdMob은 광고 게재·측정·부정 방지를 위해 광고 식별자(Advertising ID), 대략적인 위치 정보, 기기 정보 등을 수집할 수 있습니다.</li>
+  <li><strong>광고 관련 정보</strong>: 본 앱은 Google AdMob 광고를 표시합니다. 마을 화면 아래에 나오는 배너 광고와, 이용자가 선택했을 때만 나오는 동영상 광고입니다. AdMob은 광고 게재·측정·부정 방지를 위해 광고 식별자(Android의 Advertising ID, iPhone의 IDFA), 대략적인 위치 정보, 기기 정보 등을 수집할 수 있습니다.</li>
   <li><strong>광고 동의(유럽경제지역·영국·스위스)</strong>: 해당 지역에서는 개인정보를 광고에 이용하는 것에 대한 동의를 확인하는 화면을 표시합니다. 답하기 전에는 광고를 불러오지 않습니다. 선택한 내용은 기기에 저장되며, 설정의 “광고 동의”에서 언제든지 다시 선택할 수 있습니다.</li>
   <li><strong>플레이 기록</strong>: 본 앱은 Google Analytics for Firebase를 이용하며, 선택한 특전과 마법, 도달한 층과 날짜, 레벨, 쓰러진 원인, 플레이 시간, 공유 버튼을 눌렀는지, 시청한 동영상 광고의 종류 등을 앱별 식별자, 기기 종류, 국가 등과 함께 Google에 전송할 수 있습니다. 지나치게 어려운 부분을 찾아 고치는 데 사용합니다. 광고 동의가 필요한 지역에서는 전송하지 않습니다.</li>
-  <li><strong>게임 기록과 설정</strong>: 진행 중인 게임, 지금까지의 기록, 마을에 맡긴 물건, 소리·진동·언어 등의 설정은 이용자의 기기에 저장됩니다. 기기 백업을 켜 둔 경우 Android 기능에 따라 이용자의 Google 계정 백업에도 저장되며, 기기를 바꿀 때 이어집니다. 당사는 그 내용을 볼 수 없습니다.</li>
+  <li><strong>게임 기록과 설정</strong>: 진행 중인 게임, 지금까지의 기록, 마을에 맡긴 물건, 소리·진동·언어 등의 설정은 이용자의 기기에 저장됩니다. 기기 백업을 켜 둔 경우 Android 기능에 따라 이용자의 Google 계정 백업에도 저장되며, 기기를 바꿀 때 이어집니다. iPhone에서는 iCloud 등의 기기 백업에 포함됩니다. 당사는 그 내용을 볼 수 없습니다.</li>
 </ul>
 
 <h2>2. 결과 공유</h2>
@@ -145,7 +145,7 @@
 <ul>
   <li>Google AdMob, Google Analytics for Firebase — <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></li>
 </ul>
-<p>광고 식별자 이용은 기기 설정에서 끌 수 있습니다(설정 → Google → 광고).</p>
+<p>광고 식별자 이용은 기기 설정에서 끌 수 있습니다(Android: 설정 → Google → 광고, iPhone: 설정 → 개인정보 보호 및 보안 → 추적). iPhone에서는 첫 번째 플레이가 끝난 뒤 허용 여부를 확인하며, 허용하지 않으면 IDFA를 사용하지 않습니다.</p>
 
 <h2>5. 아동의 개인정보</h2>
 <p>본 앱은 만 13세 이상을 대상으로 하며, 만 13세 미만 아동을 대상으로 하지 않습니다.</p>
