@@ -640,7 +640,7 @@ function will() {
   choose('w', p => reward('will', () => { if (!G.town(S, ['will', p === 'w' || p === 's' ? p : +p])) return; save(); SE.show(); shutCard(); const q = S.box[S.box.length - 1]; $('#will').outerHTML = tr`<p class="air"><b>${ITEMS[q.k].n}${q.p ? '+' + q.p : ''}</b>を棚に残した。次の人が、宿屋で受け取れる</p>` }), '#over .card'); $('#pickit').textContent = tr`どれか選ぶ`;
 }
 // ---- ブラウザ版の終わりに出す、アプリへの案内
-const STORE = 'https://play.google.com/store/apps/details?id=net.lilygames.madaisekai&referrer=utm_source%3Daotai%26utm_medium%3Dweb%26utm_campaign%3Dmada_isekai', LIVE = 0;
+const STORE = 'https://play.google.com/store/apps/details?id=net.lilygames.madaisekai&referrer=utm_source%3Daotai%26utm_medium%3Dweb%26utm_campaign%3Dmada_isekai', LIVE = 1;
 const more = () => !G.C.lim ? '' : LIVE ? tr`<a class="store" href="${STORE.replaceAll('&', '&amp;')}" target="_blank" rel="noopener"><b>Google Play で入れる（無料）</b><small>Androidのアプリなら、王のいる地下5階まで潜れる</small></a>` : tr`<p class="store"><b>Androidのアプリは、もうすぐ出る</b><small>王のいる地下5階まで潜れて、現実に帰れる</small></p>`;
 
 // ---- 1手
