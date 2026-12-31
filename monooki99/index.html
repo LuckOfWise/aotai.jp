@@ -11,7 +11,7 @@ header{display:flex;justify-content:space-between;align-items:center;font-weight
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 img{image-rendering:pixelated;-webkit-user-drag:none;pointer-events:none}
 #log{text-wrap:balance;position:absolute;left:0;right:0;bottom:0;min-height:30px;padding:14px 12px 7px;font-size:14px;line-height:19px;text-align:center;background:linear-gradient(#0b080700,#0b0807d0 45%);text-shadow:0 1px 2px #000;pointer-events:none}
-#tools{display:flex;gap:6px;height:46px}#tools button{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;background:#2c3a44;border:2px solid #47606f;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;white-space:nowrap}#tools img{height:32px;max-width:36px;object-fit:contain}#tools b{font-size:16px;color:#ffe08a}#tools .zero{opacity:.45}#tools .can{border-color:#e8a02f}#tools .on{border-color:#ffd24d;background:#4d5a2c}#tools .none{border-style:dashed;background:none;color:#7d6c5b;font-weight:500}@media(max-width:374px){#tools span{display:none}}
+#tools{display:flex;gap:6px;height:46px}#tools button{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;background:#2c3a44;border:2px solid #47606f;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;white-space:nowrap}#tools img{height:32px;max-width:36px;object-fit:contain}#tools b{font-size:16px;color:#ffe08a}#tools .zero{opacity:.45}#tools .can{border-color:#e8a02f}#tools .on{border-color:#ffd24d;background:#4d5a2c}#tools .none{border-style:dashed;background:none;color:#7d6c5b;font-weight:500}#tools.many span{display:none}@media(max-width:374px){#tools span{display:none}}
 #bag{display:grid;grid-template-columns:repeat(5,1fr);gap:7px 5px}.slot{position:relative;height:clamp(40px,7.2vh,56px);background:#3a2d24;border:2px solid #55432f;border-radius:8px;padding:0;color:inherit;font:inherit}.slot img{height:88%;max-width:90%;object-fit:contain;display:block;margin:auto}.slot.sel{border-color:#ffd24d}.slot b{position:absolute;right:1px;top:-6px;background:#e0503a;border-radius:7px;font-size:10px;padding:1px 4px}
 #act{display:flex;gap:8px;height:52px}button{border:0;font:inherit;color:inherit;cursor:pointer}#act button{flex:1;border-radius:10px;background:#5b4736;font-weight:700;font-size:16px}#act #home{flex:1.9;padding:0 4px;background:#4a3c32;opacity:.45}#act #home.on{background:#e8792f;color:#2a1408;opacity:1;animation:g 1s infinite alternate}@keyframes g{to{background:#ffa03d}}#act #help{flex:.6}
 #info{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:auto;background:#f6ecd9;color:#33271d;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:none;z-index:20;box-shadow:0 -8px 30px #0008}#info.on{display:block}#info h2{font-size:18px}#info p{font-size:14px;line-height:1.6;margin:4px 0 10px}
@@ -114,7 +114,7 @@ function newRun(seed, up = {}, day = 0) {     // day: きょうの物置。誰�
   if (up.bento) s.known.ume = 1; const l = Object.keys(ITEMS).filter(k => ITEMS[k].t === 0 && !s.known[k]); for (let i = 0; i < (up.lens || 0) * 2; i++) s.known[l.splice(s.R() * l.length | 0, 1)[0]] = 1;
   if (up.gift) s.tools.push({ k: up.gift, n: TOOL[up.gift].max }); if (day) s.daily = day; s.seed = seed; descend(s); return s;
 }
-// C.lim: ブラウザ版は、この階で終わり（アプリでは 0）。必ず母が呼び、下へは行けない
+// C.lim: この階で終わり。アプリは 0（終わりなし）、ブラウザ版は build.sh が 5 にする。必ず母が呼び、階段には乗れない
 const last = s => !!C.lim && s.f >= C.lim;
 function descend(s, fell) {
   if (last(s)) { s.ev?.push(['last']); return }
@@ -127,7 +127,7 @@ function descend(s, fell) {
     // 神棚・床の穴・ねずみ取り。通り道をふさぐ並びは、下の確認ではじく
     const clear = q => !s.wall[at(q.x, q.y)] && dist(q, p) > 1 && dist(q, { x: s.gx, y: s.gy }) > 1; s.shrine = s.hole = null; s.traps = []; s.boxes = []; s.glue = []; s.dark = s.f > 4 && R() < C.dark ? 1 : 0;
     if (s.f > 1 && R() < C.shrine) { const c = spot(s.rooms[ri(6)]); if (clear(c)) { s.wall[at(c.x, c.y)] = 3; s.shrine = c } }
-    if (s.f > 1 && R() < C.hole) { const c = spot(s.rooms[ri(6)]); if (clear(c) && !last(s)) s.hole = c }
+    if (s.f > 1 && R() < C.hole) { const c = spot(s.rooms[ri(6)]); if (clear(c)) s.hole = c }
     if (s.f > 1) for (let i = 0; i < 3; i++) if (R() < C.trap) { const c = spot(s.rooms[ri(6)]); if (clear(c) && !isHole(s, c.x, c.y) && trapAt(s, c.x, c.y) < 0) s.traps.push(c) }
     if (s.f > 1) for (let i = 0; i < 2; i++) if (R() < C.box) { const c = spot(s.rooms[ri(6)]); if (clear(c) && !isHole(s, c.x, c.y) && trapAt(s, c.x, c.y) < 0) { s.wall[at(c.x, c.y)] = 4; s.boxes.push(c) } }     // 花火箱
     prep(s); const B = block(s, { [at(s.gx, s.gy)]: 1 }), d = field(s, s.x, s.y, B), free = []; let cut = 0; for (let i = 0; i < W * H; i++) if (!s.wall[i] && !B[i]) { if (d[i] >= 99) cut++; else if (s.room[i] && d[i] > 0) free.push(i) }
@@ -142,6 +142,7 @@ function descend(s, fell) {
     for (const e of s.foes) if (e.k === 'neko' && s.nb[at(e.x, e.y)].length < 7) { const o = free.filter(i => s.nb[i].length === 8 && s.room[i] !== a + 1); if (o.length) { const i = o[ri(o.length)]; free.splice(free.indexOf(i), 1); e.x = i % W; e.y = i / W | 0 } else Object.assign(e, mk(s, 'nezu', { x: e.x, y: e.y })) }     // 動かない敵で道をふさがない
     for (const e of s.foes) if (e.k === 'tanu') { e.fake = loot(s, 2); e.nap = 0; e.has = loot(s, R() < .5 ? 2 : 1) }
     for (let i = held(s, 'men'); i > 0; i--) s.foes.push({ ...mk(s, pick(R, kinds(s, 1)), take(1)), nap: R() < .45 ? 1 : 0 });     // 鬼の面のぶん。きょうの物置で並びがずれないよう、最後に足す
+    if (last(s) && s.hole) { s.hole = null; prep(s) }     // 並びを決めたあとで外す。先に外すと、きょうの物置がアプリとずれる
     s.way = []; s.vis = new Uint8Array(W * H); look(s); break;
   }
   s.quiet++; const pr = s.promise; s.promise = 0; s.call = last(s) || s.f > 1 && (!!pr || !!m.call || s.quiet >= C.callMax); if (s.call) s.quiet = 0;     // 「ごはんよ」。この階にいるあいだだけ帰れる
@@ -202,7 +203,7 @@ const shot = s => Math.ceil(atk(s) * .6);
 function aimAt(s, i, p, q) {
   const t = s.tools[i]; if (!t || t.n < 1) return null; const T = TOOL[t.k];
   if (t.k === 'mochi') return glueAt(s, s.x, s.y) < 0 ? { x: s.x, y: s.y, n: 0, here: 1 } : null; if (!p && !q) return null;
-  if (t.k === 'takeuma') { const x = s.x + p * 2, y = s.y + q * 2; return x >= 0 && y >= 0 && x < W && y < H && !s.wall[at(x, y)] && s.vis[at(x, y)] && !foeAt(s, x, y) && !isHole(s, x, y) ? { x, y, n: 2, land: 1 } : null }
+  if (t.k === 'takeuma') { const x = s.x + p * 2, y = s.y + q * 2; return x >= 0 && y >= 0 && x < W && y < H && !s.wall[at(x, y)] && s.vis[at(x, y)] && !foeAt(s, x, y) && !isHole(s, x, y) && !(last(s) && x === s.gx && y === s.gy) ? { x, y, n: 2, land: 1 } : null }
   const h = ray(s, p, q, T.r); if (t.k === 'kendama') return h.box || (h.e && !h.e.fake && sees(s, h.e)) ? h : null; if (t.k === 'uchiwa' && h.box) return s.lit[at(h.box.x, h.box.y)] ? h : null; if (t.k === 'pachi') return h.n || h.e || h.box ? h : null; if (t.k === 'tsuri') { let x = s.x, y = s.y; for (let j = 1; j <= T.r && can(s, x, y, p, q); j++) { x += p; y += q; if (!s.lit[at(x, y)]) return null; const e = foeAt(s, x, y); if (e) return j > 1 || e.fake ? { x, y, n: j, e } : null; const it = s.items.find(o => o.x === x && o.y === y) || s.gear.find(o => o.x === x && o.y === y); if (it) return { x, y, n: j, it } } return null }
   return h.e && !h.e.fake && sees(s, h.e) ? h : null;
 }
@@ -222,7 +223,7 @@ function wield(s, i, p, q) {
 function idle(s, k) {
   const see = s.foes.filter(e => !e.fake && sees(s, e));
   if (['gomi', 'vase', 'koma', 'kinko', 'kaya', 'tokei', 'men'].includes(k) || (s.known[k] && (k === 'hachi' || k === 'bikku'))) return !see.length;
-  if (k === 'jiku') return last(s); if (k === 'radio') return !see.some(e => e.run == null); if (k === 'hana') return !see.some(e => dist(e, s) <= 2); if (k === 'jisha') return !s.items.length; if (k === 'denwa') return !!s.call; if (k === 'tsubo') return !see.length;
+  if (k === 'jiku' || k === 'ishi') return last(s); if (k === 'radio') return !see.some(e => e.run == null); if (k === 'hana') return !see.some(e => dist(e, s) <= 2); if (k === 'jisha') return !s.items.length; if (k === 'denwa') return !!s.call; if (k === 'tsubo') return !see.length;
   if (k === 'zu') return s.vis.every((v, i) => v || s.wall[i]); if (k === 'butsu') return s.hp >= s.max && !see.length; return false;
 }
 // いちばん近い空いたマスに敵を出す
@@ -235,12 +236,12 @@ function step1(s, a) {
   if (a[0] === 'home') { if (s.call) { s.over = 'home'; s.score = worth(s) } else s.turns--; return }
   if (a[0] === 'swap') { s.turns--; const q = s.items.find(q => q.x === s.x && q.y === s.y); if (q) s.got[q.k] = 1; if (q && s.bag.length < s.cap) { s.items.splice(s.items.indexOf(q), 1); s.bag.push({ k: q.k }) } else if (q) { const k = s.bag[a[1]].k; s.bag[a[1]] = { k: q.k }; q.k = k } return }
   if (a[0] === 'move') {
-    const x = s.x + a[1], y = s.y + a[2]; if (!can(s, s.x, s.y, a[1], a[2])) { s.turns--; return } const e = foeAt(s, x, y);
+    const x = s.x + a[1], y = s.y + a[2]; if (!can(s, s.x, s.y, a[1], a[2])) { s.turns--; return } if (last(s) && x === s.gx && y === s.gy) { s.turns--; return descend(s) } const e = foeAt(s, x, y);
     if (e && e.fake) { e.fake = null; e.on = 1; e.rest = 1; s.ev?.push(['show', e]); const w = dmg(s, e); s.ev?.push(['hit', e, w]); wound(s, w, 'tanu'); if (s.over) return } else if (e) { hurt(s, e, atk(s)); e.back = C.back && e.k === 'ichi' && e.hp > 0 } else { s.x = x; s.y = y; moved = true; look(s); if (isHole(s, x, y)) return fall(s); snare(s); if (s.over) return; grab(s, 1); if (x === s.gx && y === s.gy) return descend(s) }
   }
   // 神棚に供える。紙包みは体力、風呂敷は次の階の「ごはんよ」、桐箱は力と守り
   if (a[0] === 'offer') {
-    if (!s.shrine || s.shrine.used || dist(s, s.shrine) > 1 || !s.bag[a[1]]) { s.turns--; return } s.shrine = { ...s.shrine, used: 1 }; const k = s.bag.splice(a[1], 1)[0].k, t = ITEMS[k].t; s.known[k] = 1; s.ev?.push(['offer', k, t]);
+    if (!s.shrine || s.shrine.used || dist(s, s.shrine) > 1 || !s.bag[a[1]] || last(s) && ITEMS[s.bag[a[1]].k].t === 1) { s.turns--; return } s.shrine = { ...s.shrine, used: 1 }; const k = s.bag.splice(a[1], 1)[0].k, t = ITEMS[k].t; s.known[k] = 1; s.ev?.push(['offer', k, t]);
     if (t === 0) s.hp = s.max; if (t === 1) s.promise = 1; if (t === 2) { s.wpn++; s.shd++; s.max += 4; s.hp += 4 }
   }
   if (a[0] === 'tool') { const f = s.f; if (!wield(s, a[1], a[2], a[3])) { s.turns--; return } if (s.over || s.f !== f) return }
@@ -585,7 +586,7 @@ function draw() {
   $('#next').innerHTML = G.last(S) ? `<span>ブラウザ版はこの階まで</span><b class="${S.bag.length >= S.cap ? 'max' : ''}">荷物 ${S.bag.length}/${S.cap}</b>` : '<span>下の階: ' + ([S.next.rich && 'いい匂い', S.next.loud > 0 && '物音が多い', S.next.loud < 0 && '静か', G.held(S, 'radio') && (G.nextCall(S) ? '母が呼びそう' : '母は呼ばなさそう')].filter(Boolean).join('・') || 'ふつう') + `</span><b class="${S.bag.length >= S.cap ? 'max' : ''}">荷物 ${S.bag.length}/${S.cap}</b>`;
   const sig = [sel, S.cap, ...S.bag.map(q => q.k + (S.known[q.k] ? 1 : 0))].join(); if ($('#bag').dataset.s !== seedNo + sig) { $('#bag').dataset.s = seedNo + sig; $('#bag').innerHTML = ''; $('#bag').style.setProperty('--n', S.cap / 2); $('#bag').className = S.cap > 10 ? 'thin' : '';   // 中身が変わったときだけ作り直す。歩いている最中でも押せるように
     const l = packs(); for (let i = 0; i < S.cap; i++) { const q = l[i], e = document.createElement('button'); e.className = 'slot' + (q && S.bag[sel]?.k === q.k ? ' sel' : !q && i >= l.length + S.cap - S.bag.length ? ' gone' : ''); if (q) { e.dataset.i = q.i; e.dataset.n = q.n; if (S.known[q.k]) e.className += ' nm'; e.innerHTML = art(q.k) + (S.known[q.k] ? `<i>${ITEMS[q.k].n}</i>` : '') + (q.n > 1 ? `<b class="n">${q.n}個</b><b class="w">倍</b>` : ''); e.setAttribute('aria-label', label(q.k) + (q.n > 1 ? `${q.n}個` : '')); e.onclick = () => { wake(); showItem(q.i) } } $('#bag').append(e) } }
-  const fg = under(); $('#tools').innerHTML = Array.from({ length: S.slots }, (_, i) => { const t = S.tools[i]; return t ? `<button data-i="${i}" class="${i === aim ? 'on' : !t.n ? 'zero' : targets(i).some(o => o.h.e) ? 'can' : ''}" aria-label="${TOOL[t.k].n} 残り${t.n}">${pic('t_' + t.k)}<span>${TOOL[t.k].n}</span><b>${t.n}</b></button>` : '<button class="none" disabled>空き</button>' }).join('') + (fg && S.tools.length >= S.slots ? '<button data-i="s">替える</button>' : ''); document.querySelectorAll('#tools [data-i]').forEach(b => b.onclick = () => { wake(); b.dataset.i === 's' ? change() : take(+b.dataset.i) });
+  const fg = under(), sw = fg && S.tools.length >= S.slots; $('#tools').className = S.slots + !!sw > 3 ? 'many' : ''; $('#tools').innerHTML = Array.from({ length: S.slots }, (_, i) => { const t = S.tools[i]; return t ? `<button data-i="${i}" class="${i === aim ? 'on' : !t.n ? 'zero' : targets(i).some(o => o.h.e) ? 'can' : ''}" aria-label="${TOOL[t.k].n} 残り${t.n}">${pic('t_' + t.k)}<span>${TOOL[t.k].n}</span><b>${t.n}</b></button>` : '<button class="none" disabled>空き</button>' }).join('') + (sw ? '<button data-i="s">替える</button>' : ''); document.querySelectorAll('#tools [data-i]').forEach(b => b.onclick = () => { wake(); b.dataset.i === 's' ? change() : take(+b.dataset.i) });
   $('#home').className = S.call ? 'on' : ''; $('#home').textContent = S.call ? 'ごはんよ！帰る' : 'まだ呼ばれない';
 }
 // ---- 道具: 相手が1方向だけなら、押せばすぐ使う。選べるときは、光った所を押す。パチンコは、敵をじかに押しても撃てる
@@ -609,7 +610,7 @@ const say = t => $('#log').textContent = t;
 const AIMED = { gomi: 1, vase: 1, koma: 1, kinko: 1, hachi: 1 };     // 投げつける物
 const EFF = { hachi: '投げた。5傷', bikku: '投げた。敵が驚いて5手動けない', susu: 'ネズミが2匹飛び出した', ishi: '重さで床が抜けた', tama: '煙で年を取った。体力が半分になり、レベルが1上がった', gomi: '投げた。3傷', ume: '体力が5戻った', kaya: '敵が5手止まる', boku: '身につけた。力が1上がった', futa: '身につけた。守りが1上がった', hana: '近くの敵に4傷', jisha: '強く引き寄せる', zu: 'この階のつくりと、物の場所が分かった', denwa: '母につながった。この階で帰れる', sake: '体力が全部戻った', vase: '投げた。9傷', tokei: '敵が14手止まる', jiku: '次の階へ逃げた', men: '敵が4手ひるんだ', tsubo: '割れて、見えている敵がみんな消えた。音で、ほかの敵が気づいた', koma: '敵の目が回った。4手動けない', radio: '見えている敵が眠った', fuku: '中から物が出てきた', kinko: '投げた。20傷', butsu: '体力が全部戻り、見えている敵が3手動けない' };
 const OUCH = { hachi: 'ハチに刺された', bikku: '大きな音で、この階の敵がみんな気づいた' };     // 知らずに開けたとき
-const STAY = { gomi: '投げる相手がいない', vase: '投げる相手がいない', koma: '回す相手がいない', kinko: '投げる相手がいない', kaya: '敵が見えない', tokei: '敵が見えない', men: '敵が見えない', radio: '敵が見えない', hana: '敵が近くにいない', jisha: '引き寄せる物がもうない', denwa: '母はもう呼んでいる', tsubo: '敵が見えない', zu: 'もう全部見た', jiku: 'ブラウザ版はこの階まで', butsu: '体力は満タン', hachi: '相手が見えない', bikku: '相手が見えない' };     // いま使っても何も起きない物は、使わずに残る
+const STAY = { gomi: '投げる相手がいない', vase: '投げる相手がいない', koma: '回す相手がいない', kinko: '投げる相手がいない', kaya: '敵が見えない', tokei: '敵が見えない', men: '敵が見えない', radio: '敵が見えない', hana: '敵が近くにいない', jisha: '引き寄せる物がもうない', denwa: '母はもう呼んでいる', tsubo: '敵が見えない', zu: 'もう全部見た', jiku: 'ブラウザ版では下へ行けない', ishi: 'ブラウザ版では下へ行けない', butsu: '体力は満タン', hachi: '相手が見えない', bikku: '相手が見えない' };     // いま使っても何も起きない物は、使わずに残る
 const TRAIT = { nezu: 'ネズミは、当たると物を取って逃げる。9手以内にたおせば取り返せる', daru: 'だるまは、2手に1回だけ動く', souji: '掃除機は、縦・横・斜めにそろうとうなり、次の手で赤いマスへ突っ込む', ichi: '市松人形は、こちらが近づいた手だけ止まる。叩くと叩き返す', neko: '招き猫は動かない。黄色いマスにいると、次の手で目の前まで引き寄せる', tanu: 'たぬきの置物は、値打ち物に化ける。ときどき震えるのが化けている印', fan: '扇風機は、水色のマスにいると、次の手で3マス吹き飛ばす。壁に当たると痛い', shishi: '獅子舞は、1手で2マス動く。かんだあとは1手休む', buta: 'ブタの貯金箱は、気づくと逃げ、14手で消える。たおすと良い物を落とす。離れて撃つか、止めてからたおそう', matori: 'マトリョーシカは、たおすと小さいのが2つ出る。穴や階段に落とせば出ない', terebi: '古いテレビは、黄色いマスにいると、次の手で雷を落とす。間にいる敵にも当たる' };
 const KILL = { hanabi: '花火箱の爆発に巻きこまれた', buta: 'ブタの貯金箱にぶつかった', matori: 'マトリョーシカに頭突きされた', terebi: '古いテレビの雷に打たれた',  neko: '招き猫に呼び寄せられた', tanu: 'たぬきに化かされた', fan: '扇風機に吹き飛ばされた', shishi: '獅子舞にかまれた', wana: 'ねずみ取りにかかった', nezu: 'ネズミにかじられた', daru: 'だるまに転がられた', souji: '掃除機に吸われた', ichi: '市松人形に追いつかれた', hokori: 'ほこりで息が続かなかった' };
 // 初めての物事は、出てきたその場で1度だけ教える
@@ -703,7 +704,7 @@ addEventListener('pointerup', e => { wake(); if (!down) return; const dx = e.cli
   const T = S.traps.some(t => t.x === q[0] && t.y === q[1] && vis(t.x, t.y)); if (T && !S.foes.some(f => f.x === q[0] && f.y === q[1])) return say('ねずみ取りだ。よけて通ろう'); const t = known(...q); if (t && t[0] === S.x && t[1] === S.y && (q[0] !== S.x || q[1] !== S.y)) return say(vis(...q) ? 'そこは通れない' : 'そこまでの道が、まだ分からない'); if (t) goTo(...t, edges()[1](G.at(...t)) ? 1 : 0) });     // まだ先を見ていない通路なら、部屋か分かれ道まで進む。見た所なら、そこで止まる
 let pray = false; function altar() {
   pray = false; if (S.over || busy || !S.shrine || G.dist(S, S.shrine) > 1) return; if (S.shrine.used) return say('もう供えた。1つの神棚に1度だけ'); if (!S.bag.length) return say('供える物を持っていない');
-  info(`<h2>神棚に供える</h2><p>紙包み: 体力が全部戻る<br>風呂敷: 次の階で、母が必ず呼ぶ<br>桐箱の物: 力と守りが1ずつ上がり、最大体力が4増える</p><div class="give">${packs().map(q => `<button data-i="${q.i}" aria-label="${label(q.k)}">${art(q.k)}${q.n > 1 ? `<b class="n">${q.n}個</b>` : ''}</button>`).join('')}</div><div class="row"><button id="cl">やめる</button><button class="go" id="give" disabled>供える物を選ぶ</button></div>`); $('#cl').onclick = closeInfo; let pickd = -1;
+  info(`<h2>神棚に供える</h2><p>紙包み: 体力が全部戻る<br>風呂敷: ${G.last(S) ? '母はもう呼んでいるので、供えられない' : '次の階で、母が必ず呼ぶ'}<br>桐箱の物: 力と守りが1ずつ上がり、最大体力が4増える</p><div class="give">${packs().map(q => `<button data-i="${q.i}" aria-label="${label(q.k)}"${G.last(S) && ITEMS[q.k].t === 1 ? ' disabled style="opacity:.35"' : ''}>${art(q.k)}${q.n > 1 ? `<b class="n">${q.n}個</b>` : ''}</button>`).join('')}</div><div class="row"><button id="cl">やめる</button><button class="go" id="give" disabled>供える物を選ぶ</button></div>`); $('#cl').onclick = closeInfo; let pickd = -1;
   document.querySelectorAll('.give button').forEach(b => b.onclick = () => { pickd = +b.dataset.i; document.querySelectorAll('.give button').forEach(q => q.className = q === b ? 'on' : ''); $('#give').disabled = false; $('#give').textContent = `${label(S.bag[pickd].k)}を供える` }); $('#give').onclick = () => { if (pickd >= 0) turn(['offer', pickd]) };
 } addEventListener('pointercancel', () => down = null);
 const KEY = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1], w: [0, -1], a: [-1, 0], d: [1, 0], s: [0, 1] };
@@ -730,7 +731,7 @@ const USE = { hachi: '見えている近い敵に投げる。5傷', bikku: '投�
 function showItem(i) {
   if (S.over || busy) return; clearTimeout(walk); if (sel === i) return closeInfo(); closeInfo(); aim = -1; sel = i; draw(); const k = S.bag[i].k, on = S.known[k], fl = S.items.find(q => q.x === S.x && q.y === S.y);
   const n = G.held(S, k), no = on && G.idle(S, k), txt = no ? STAY[k] : !on ? '開ける' : k === 'boku' || k === 'futa' ? '身につける' : AIMED[k] || k === 'bikku' ? '投げる' : ['susu', 'tama', 'fuku'].includes(k) ? '開ける' : '使う';
-  info(`<h2>${art(k)}<span>${label(k)}${n > 1 ? `　${n}個` : ''}<small>${on ? (n > 1 ? '1個' : '') + man(ITEMS[k].v) + (n > 1 ? '。2個そろうごとに倍の値段' : '') : ITEMS[k].t ? '4千〜8千円くらい' : '高くても2千円くらい'}</small></span></h2><p>${on ? USE[k] : '中身は、開けるか持ち帰るまで分からない。悪い物も混じっている。同じ柄は同じ中身'}</p><div class="row"><button id="cl">やめる</button>${fl && S.bag.length >= S.cap ? `<button id="sw">足もとの${label(fl.k)}と替える</button>` : ''}<button class="go" id="us" ${no ? 'disabled' : ''}>${txt}</button></div>`);
+  info(`<h2>${art(k)}<span>${label(k)}${n > 1 ? `　${n}個` : ''}<small>${on ? (n > 1 ? '1個' : '') + man(ITEMS[k].v) + (n > 1 ? '。2個そろうごとに倍の値段' : '') : ITEMS[k].t ? '4千〜8千円くらい' : '高くても2千円くらい'}</small></span></h2><p>${on ? USE[k] : '中身は、開けるか持ち帰るまで分からない。悪い物も混じっている。同じ柄は同じ中身'}</p>${fl && S.bag.length >= S.cap ? `<div class="row" style="margin-bottom:8px"><button id="sw">足もとの${label(fl.k)}と替える</button></div>` : ''}<div class="row"><button id="cl">やめる</button><button class="go" id="us" ${no ? 'disabled' : ''}>${txt}</button></div>`);
   $('#cl').onclick = closeInfo; if ($('#us')) $('#us').onclick = () => { sel = -1; turn(['use', i]) }; if ($('#sw')) $('#sw').onclick = () => { G.act(S, ['swap', i]); keep(); closeInfo(); say(`${label(S.bag[i].k)}と取り替えた`); draw() };
 }
 const card = h => { $('#over').innerHTML = `<div class="card">${h}</div>`; $('#over').className = 'on'; const b = $('#over .go'); b.disabled = true; setTimeout(() => b.disabled = false, 500) };   // 連打で結果を飛ばさない
